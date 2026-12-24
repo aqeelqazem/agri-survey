@@ -1,0 +1,37 @@
+const KEY = 'CHANGE-ME'; // غيّره إلى رمز طويل، ولا ترفع هذا الملف بعد تغييره
+const COLS = ['id','date','engineer','unit','farmer','phone','province','area','lat','lng','siteType','crop','size','stage','category','pest','severity','percent','symptoms','treatment','prevention','sample','sampleType','sampleCode','files'];
+
+function doPost(e) {
+  const lock = LockService.getScriptLock();
+  try {
+    const d = JSON.parse(e.postData.contents);
+    lock.waitLock(30000);
+    const ss = SpreadsheetApp.getActiveSpreadsheet();
+    let sh = ss.getSheetByName('data');
+    if (!sh) { sh = ss.insertSheet('data'); sh.appendRow(COLS); }
+    const values = sh.getDataRange().getDisplayValues().slice(1);
+    if (d.action === 'list') {
+      if (d.key !== KEY) return out({ok:false, error:'key'});
+      return out({ok:true, rows: values.map(r => Object.fromEntries(COLS.map((c,i) => [c, r[i]])))});
+    }
+    const rec = d.record;
+    if (values.some(r => r[0] === rec.id)) return out({ok:true});
+    const folders = DriveApp.getFoldersByName('مرفقات الكشف');
+    const folder = folders.hasNext() ? folders.next() : DriveApp.createFolder('مرفقات الكشف');
+    rec.files = (rec.files || []).map((f,i) => {
+      const m = f.match(/^data:([^;,]+).*?;base64,(.*)$/);
+      const name = rec.id + '-' + (i+1) + '.' + m[1].split('/')[1];
+      return folder.createFile(Utilities.newBlob(Utilities.base64Decode(m[2]), m[1], name)).getUrl();
+    }).join(' ');
+    const row = sh.getLastRow() + 1;
+    const range = sh.getRange(row, 1, 1, COLS.length);
+    range.setNumberFormat('@'); // نص دائماً: يحفظ صفر الهاتف ويمنع المعادلات
+    range.setValues([COLS.map(c => String(rec[c] || ''))]);
+    return out({ok:true});
+  } catch (err) {
+    return out({ok:false, error:String(err)});
+  } finally {
+    lock.releaseLock();
+  }
+}
+function out(o) { return ContentService.createTextOutput(JSON.stringify(o)).setMimeType(ContentService.MimeType.JSON); }

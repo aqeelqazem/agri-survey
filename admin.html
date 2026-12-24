@@ -1,0 +1,7 @@
+<!DOCTYPE html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no"><meta name="theme-color" content="#1f5c3a"><link rel="stylesheet" href="style.css"><title>لوحة رئيس القسم</title><link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css"></head><body class="wide">
+<header><h1>لوحة رئيس القسم</h1></header><main>
+<form id="login"><label>رمز الدخول<input type="password" id="key" required></label><button class="main">عرض البيانات</button></form><output id="msg"></output>
+<div id="dash" hidden>
+<div class="bar"><input id="q" placeholder="بحث: آفة، مزارع، منطقة، مهندس"><select id="cat"></select><input type="date" id="from" aria-label="من تاريخ"><input type="date" id="to" aria-label="إلى تاريخ"><button id="csv">تصدير Excel (CSV)</button><button onclick="print()">طباعة</button></div>
+<p id="sum"></p><div id="map"></div><div id="stats"></div><div id="list"></div></div></main>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script><script src="config.js"></script><script src="admin.js"></script></body></html>
