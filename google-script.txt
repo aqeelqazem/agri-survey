@@ -1,4 +1,4 @@
-const KEY = 'CHANGE-ME'; // غيّره إلى رمز طويل، ولا ترفع هذا الملف بعد تغييره
+const KEY = '260485'; // غيّره إلى رمز طويل، ولا ترفع هذا الملف بعد تغييره
 const COLS = ['id','date','engineer','unit','farmer','phone','province','area','lat','lng','siteType','crop','size','stage','category','pest','severity','percent','symptoms','treatment','prevention','sample','sampleType','sampleCode','files','pests'];
 
 function doPost(e) {
