@@ -1,30 +1,31 @@
-<!DOCTYPE html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no"><meta name="theme-color" content="#1f5c3a"><link rel="stylesheet" href="style.css"><title>استمارة الكشف الزراعي</title><link rel="manifest" href="manifest.json"><link rel="icon" href="icon.svg"></head><body>
+<!DOCTYPE html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no"><meta name="theme-color" content="#1f5c3a"><link rel="stylesheet" href="style.css"><title>استمارة الكشف الزراعي</title><link rel="manifest" href="manifest.json"><link rel="icon" href="eng.png"><link rel="apple-touch-icon" href="eng.png"></head><body>
 <header><h1>استمارة الكشف الميداني</h1><p id="queue"></p></header>
-<main><form id="f">
+<main><nav><button type="button" id="tabNew">كشف جديد</button><button type="button" id="tabLog">استماراتي</button></nav><section id="log" hidden></section><form id="f">
 <fieldset><legend>الكاشف والمزارع</legend>
 <label>اسم المهندس<input name="engineer" required></label>
 <label>الشعبة أو القطاع<input name="unit"></label>
 <label>اسم المزارع<input name="farmer" required></label>
 <label>هاتف المزارع<input name="phone" type="tel"></label></fieldset>
 <fieldset><legend>الموقع</legend>
-<label>المحافظة<input name="province" required></label>
+<label>المحافظة<select name="province" required><option value="">اختر</option><option>بغداد</option><option>نينوى</option><option>البصرة</option><option>أربيل</option><option>السليمانية</option><option>دهوك</option><option>حلبجة</option><option>كركوك</option><option>ديالى</option><option>الأنبار</option><option>بابل</option><option>كربلاء</option><option>النجف</option><option>واسط</option><option>صلاح الدين</option><option>القادسية</option><option>المثنى</option><option>ذي قار</option><option>ميسان</option></select></label>
 <label>القضاء / الناحية / القرية<input name="area" required></label>
 <button type="button" id="gps">تحديد موقعي الحالي</button><output id="gpsOut">لم يحدد الموقع بعد</output>
 <input type="hidden" name="lat"><input type="hidden" name="lng"></fieldset>
 <fieldset><legend>الحقل أو البستان</legend>
 <label>نوع الموقع<select name="siteType"><option>حقل</option><option>بستان</option><option>بيت محمي</option><option>مشتل</option><option>مخزن</option></select></label>
-<label>المحصول والصنف<input name="crop" required></label>
+<details><summary id="cropSum">المحاصيل: اختر محصولاً أو أكثر</summary><div class="checks"><label><input type="checkbox" name="crops" value="حنطة">حنطة</label><label><input type="checkbox" name="crops" value="شعير">شعير</label><label><input type="checkbox" name="crops" value="ذرة صفراء">ذرة صفراء</label><label><input type="checkbox" name="crops" value="ذرة بيضاء">ذرة بيضاء</label><label><input type="checkbox" name="crops" value="شلب">شلب</label><label><input type="checkbox" name="crops" value="قطن">قطن</label><label><input type="checkbox" name="crops" value="زهرة الشمس">زهرة الشمس</label><label><input type="checkbox" name="crops" value="سمسم">سمسم</label><label><input type="checkbox" name="crops" value="جت">جت</label><label><input type="checkbox" name="crops" value="برسيم">برسيم</label><label><input type="checkbox" name="crops" value="طماطة">طماطة</label><label><input type="checkbox" name="crops" value="خيار">خيار</label><label><input type="checkbox" name="crops" value="باذنجان">باذنجان</label><label><input type="checkbox" name="crops" value="فلفل">فلفل</label><label><input type="checkbox" name="crops" value="بطاطا">بطاطا</label><label><input type="checkbox" name="crops" value="بصل">بصل</label><label><input type="checkbox" name="crops" value="ثوم">ثوم</label><label><input type="checkbox" name="crops" value="رقي">رقي</label><label><input type="checkbox" name="crops" value="بطيخ">بطيخ</label><label><input type="checkbox" name="crops" value="باميا">باميا</label><label><input type="checkbox" name="crops" value="لوبيا">لوبيا</label><label><input type="checkbox" name="crops" value="باقلاء">باقلاء</label><label><input type="checkbox" name="crops" value="نخيل">نخيل</label><label><input type="checkbox" name="crops" value="حمضيات">حمضيات</label><label><input type="checkbox" name="crops" value="رمان">رمان</label><label><input type="checkbox" name="crops" value="عنب">عنب</label><label><input type="checkbox" name="crops" value="زيتون">زيتون</label><label><input type="checkbox" name="crops" value="تين">تين</label><label><input type="checkbox" name="crops" value="تفاح">تفاح</label><label><input type="checkbox" name="crops" value="مشمش">مشمش</label><label><input type="checkbox" name="crops" value="خوخ">خوخ</label><label><input type="checkbox" name="crops" value="إجاص">إجاص</label></div></details><label>محاصيل أخرى أو الأصناف<input name="otherCrop"></label>
 <label>المساحة (دونم)<input name="size" type="number" step="0.1" min="0"></label>
 <label>طور النمو<input name="stage"></label></fieldset>
-<fieldset><legend>الإصابة</legend>
-<label>تصنيف الآفة<select name="category" required><option value="">اختر</option><option>حشرية</option><option>أكاروسية (حلم)</option><option>فطرية</option><option>بكتيرية</option><option>فيروسية</option><option>نيماتودا</option><option>أدغال</option><option>قوارض</option><option>طيور</option><option>قواقع</option><option>نقص عناصر / فسلجية</option><option>غير محددة</option><option>لا توجد إصابة</option></select></label>
+<fieldset><legend>الآفات والأمراض</legend><div id="pests"></div><button type="button" id="addPest">إضافة آفة أخرى</button></fieldset><template id="pestT"><div class="pest">
+<label>المحصول المصاب<select name="pcrop"></select></label><label>تصنيف الآفة<select name="category" required><option value="">اختر</option><option>حشرية</option><option>أكاروسية (حلم)</option><option>فطرية</option><option>بكتيرية</option><option>فيروسية</option><option>نيماتودا</option><option>أدغال</option><option>قوارض</option><option>طيور</option><option>قواقع</option><option>نقص عناصر / فسلجية</option><option>غير محددة</option><option>لا توجد إصابة</option></select></label>
 <label>اسم الآفة أو المرض<input name="pest" required></label>
 <label>شدة الإصابة<select name="severity"><option>لا توجد</option><option>خفيفة</option><option>متوسطة</option><option>شديدة</option></select></label>
 <label>نسبة الإصابة %<input name="percent" type="number" min="0" max="100"></label>
-<label>الأعراض<textarea name="symptoms"></textarea></label></fieldset>
-<fieldset><legend>المعالجة والوقاية</legend>
+<label>الأعراض<textarea name="symptoms"></textarea></label>
+
 <label>المعالجة الموصى بها<textarea name="treatment"></textarea></label>
-<label>إجراءات الوقاية<textarea name="prevention"></textarea></label></fieldset>
+<label>إجراءات الوقاية<textarea name="prevention"></textarea></label>
+<button type="button" class="del">حذف هذه الآفة</button></div></template>
 <fieldset><legend>العينة المختبرية</legend>
 <label>هل أُخذت عينة؟<select name="sample"><option>لا حاجة لعينة</option><option>أُرسلت للمختبر</option></select></label>
 <label>نوع العينة<input name="sampleType" placeholder="أوراق، جذور، تربة، حشرة"></label>
@@ -33,5 +34,4 @@
 <label>صور (4 كحد أقصى)<input id="photos" type="file" accept="image/*" multiple></label>
 <label>فيديو قصير (10 ميغا كحد أقصى)<input id="video" type="file" accept="video/*"></label></fieldset>
 <button class="main" id="save">إرسال الكشف</button><output id="msg"></output>
-<button type="button" id="retry">إرسال الكشوفات المعلقة</button>
-</form></main><script src="config.js"></script><script src="app.js"></script></body></html>
+</form><button type="button" id="retry">إرسال الكشوفات المعلقة</button></main><script src="config.js"></script><script src="app.js"></script></body></html>
