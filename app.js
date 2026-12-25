@@ -16,9 +16,7 @@ async function flush(){
  catch(e){say('لم يتم الإرسال، الكشف محفوظ في الجهاز وسيعاد إرساله')}
  busy=false;count();
 }
-f.onsubmit=async e=>{e.preventDefault();const photos=[...$('#photos').files],v=$('#video').files[0];
- if(photos.length>CONFIG.MAX_PHOTOS)return say('الحد الأقصى 4 صور');
- if(v&&v.size>CONFIG.MAX_VIDEO_MB*1048576)return say('الفيديو كبير، صوّر مقطعاً أقصر');
+f.onsubmit=async e=>{e.preventDefault();if(heavy())return say('قلّل دقة الصور الكبيرة قبل الإرسال');if(stream)return say('أغلق الكاميرا أولاً');
  $('#save').disabled=true;say('جاري الحفظ...');
  try{const rec=Object.fromEntries(new FormData(f));rec.id=Date.now()+'-'+Math.random().toString(36).slice(2,7);rec.date=new Date().toISOString();rec.files=[];
   const crops=[...new FormData(f).getAll('crops'),rec.otherCrop.trim()].filter(Boolean);
@@ -26,11 +24,10 @@ f.onsubmit=async e=>{e.preventDefault();const photos=[...$('#photos').files],v=$
   const pests=[...document.querySelectorAll('.pest')].map(d=>Object.fromEntries([...d.querySelectorAll('[name]')].map(i=>[i.name,i.value])));
   for(const k of ['category','pest','severity','percent','symptoms','treatment','prevention'])rec[k]=pests.map(p=>p[k]).filter(Boolean).join('، ');
   rec.crop=crops.join('، ');rec.pests=JSON.stringify(pests);delete rec.crops;delete rec.otherCrop;delete rec.pcrop;
-  for(const p of photos)rec.files.push(await shrink(p));
-  if(v)rec.files.push(await read(v));
+  rec.files=[...shots,...(clip?[clip]:[])];
   await db('readwrite',s=>s.put(rec));
   localStorage.setItem('engineer',rec.engineer);localStorage.setItem('unit',rec.unit);
-  f.reset();$('#pests').innerHTML='';addPest();crops();f.engineer.value=rec.engineer;f.unit.value=rec.unit;f.lat.value=f.lng.value='';$('#gpsOut').textContent='لم يحدد الموقع بعد';
+  f.reset();shots=[];clip='';draw();$('#pests').innerHTML='';addPest();crops();f.engineer.value=rec.engineer;f.unit.value=rec.unit;f.lat.value=f.lng.value='';$('#gpsOut').textContent='لم يحدد الموقع بعد';
   await count();await flush();
  }catch(err){say(err.message==='crop'?'اختر محصولاً واحداً على الأقل':'تعذر الحفظ، حاول بملفات أصغر')}
  $('#save').disabled=false};
@@ -44,7 +41,11 @@ function addPest(){$('#pests').append($('#pestT').content.cloneNode(true));crops
 $('#addPest').onclick=addPest;
 $('#pests').onclick=e=>{if(e.target.matches('.del')&&document.querySelectorAll('.pest').length>1)e.target.closest('.pest').remove()};
 f.addEventListener('change',e=>{if(e.target.name==='crops'||e.target.name==='otherCrop')crops()});
-function log(all){$('#log').innerHTML=all.reverse().map(x=>`<details><summary>${x.sent?'✅ مرسلة':'⏳ لم ترسل'}: ${esc(x.farmer)}، ${esc(x.crop)} (${new Date(x.date).toLocaleDateString('en-GB')})</summary><p>${esc(x.province)}، ${esc(x.area)}</p><p>الآفات: ${esc(x.pest)}</p><p>المعالجة: ${esc(x.treatment)}</p></details>`).join('')||'<p>لا توجد استمارات محفوظة بعد</p>'}
+function log(all){$('#log').innerHTML=all.reverse().map(x=>`<details><summary>${x.sent?'✅ مرسلة':'⏳ لم ترسل'}: ${esc(x.farmer)}، ${esc(x.crop)} (${new Date(x.date).toLocaleDateString('en-GB')})</summary><p>${esc(x.province)}، ${esc(x.area)}</p><p>الآفات: ${esc(x.pest)}</p><p>المعالجة: ${esc(x.treatment)}</p>${x.sample!=='لا حاجة لعينة'?`<p><b>المختبر:</b> ${esc(x.labStatus||'بانتظار النتيجة')} ${esc(x.labResult)}</p>`:''}</details>`).join('')+(all.length?'<button type="button" id="labSync">تحديث نتائج المختبر</button>':'<p>لا توجد استمارات محفوظة بعد</p>')}
 const tab=l=>{$('#log').hidden=!l;f.hidden=l};$('#tabNew').onclick=()=>tab(false);$('#tabLog').onclick=()=>tab(true);
 addPest();
 if(location.pathname.endsWith('/'))history.replaceState(null,'','index.html');
+$('#log').onclick=async e=>{if(e.target.id!=='labSync')return;e.target.textContent='جاري التحديث...';
+ try{const all=await db('readonly',s=>s.getAll()),r=await (await fetch(CONFIG.API_URL,{method:'POST',body:JSON.stringify({action:'status',ids:all.filter(x=>x.sent).map(x=>x.id)})})).json();
+  for(const u of r.rows){const x=all.find(a=>a.id===u.id);if(x)await db('readwrite',s=>s.put({...x,...u}))}
+  await count()}catch{e.target.textContent='تعذر التحديث، حاول لاحقاً'}};

@@ -9,3 +9,4 @@ section,details{background:#fff;padding:10px;min-width:0}details{margin:8px 0}su
 .row{display:flex;flex-wrap:wrap;justify-content:space-between}.row i{height:7px;background:#d9a520;flex-basis:100%;max-width:100%}
 [hidden]{display:none}@media print{.bar,#login,#map{display:none}}
 nav{display:flex;gap:8px}.checks{display:grid;grid-template-columns:1fr 1fr}.checks label{display:flex;align-items:center;gap:8px;min-height:44px;margin:0}.checks input{width:24px;min-height:24px}.pest{border-inline-start:4px solid #d9a520;padding-inline-start:10px;margin-bottom:14px}
+video,img{max-width:100%}#media{display:grid;grid-template-columns:1fr 1fr;gap:8px}figure{margin:0;min-width:0}figure img,figure video{width:100%}

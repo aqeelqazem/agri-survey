@@ -1,5 +1,5 @@
-const KEY = '260485'; // غيّره إلى رمز طويل، ولا ترفع هذا الملف بعد تغييره
-const COLS = ['id','date','engineer','unit','farmer','phone','province','area','lat','lng','siteType','crop','size','stage','category','pest','severity','percent','symptoms','treatment','prevention','sample','sampleType','sampleCode','files','pests'];
+const KEY = 'CHANGE-ME'; // غيّره إلى رمز طويل، ولا ترفع هذا الملف بعد تغييره
+const COLS = ['id','date','engineer','unit','farmer','phone','province','area','lat','lng','siteType','crop','size','stage','category','pest','severity','percent','symptoms','treatment','prevention','sample','sampleType','sampleCode','files','pests','labStatus','labResult'];
 
 function doPost(e) {
   const lock = LockService.getScriptLock();
@@ -14,6 +14,18 @@ function doPost(e) {
     if (d.action === 'list') {
       if (d.key !== KEY) return out({ok:false, error:'key'});
       return out({ok:true, rows: values.map(r => Object.fromEntries(COLS.map((c,i) => [c, r[i]])))});
+    }
+    if (d.action === 'status') {
+      const pick = r => ({id:r[0], labStatus:r[COLS.indexOf('labStatus')], labResult:r[COLS.indexOf('labResult')]});
+      return out({ok:true, rows: values.filter(r => d.ids.indexOf(r[0]) > -1).map(pick)});
+    }
+    if (d.action === 'lab') {
+      const i = values.findIndex(r => r[0] === d.id);
+      if (d.key !== KEY || i < 0) return out({ok:false, error:'key'});
+      const cell = sh.getRange(i + 2, COLS.indexOf('labStatus') + 1, 1, 2);
+      cell.setNumberFormat('@');
+      cell.setValues([[String(d.labStatus), String(d.labResult)]]);
+      return out({ok:true});
     }
     const rec = d.record;
     if (values.some(r => r[0] === rec.id)) return out({ok:true});

@@ -30,8 +30,10 @@
 <label>هل أُخذت عينة؟<select name="sample"><option>لا حاجة لعينة</option><option>أُرسلت للمختبر</option></select></label>
 <label>نوع العينة<input name="sampleType" placeholder="أوراق، جذور، تربة، حشرة"></label>
 <label>رمز العينة<input name="sampleCode"></label></fieldset>
-<fieldset><legend>الصور والفيديو</legend>
-<label>صور (4 كحد أقصى)<input id="photos" type="file" accept="image/*" multiple></label>
-<label>فيديو قصير (10 ميغا كحد أقصى)<input id="video" type="file" accept="video/*"></label></fieldset>
+<fieldset><legend>الصور والفيديو (من الكاميرا فقط)</legend>
+<label>دقة التصوير<select id="res"><option value="640">منخفضة (أصغر حجماً)</option><option value="1280" selected>متوسطة</option><option value="1920">عالية</option></select></label>
+<button type="button" id="takePhoto">التقاط صورة</button><button type="button" id="takeVideo">تسجيل فيديو (30 ثانية كحد أقصى)</button>
+<div id="cam" hidden><video id="view" autoplay muted playsinline></video><button type="button" class="main" id="shoot">التقاط</button><button type="button" id="closeCam">إغلاق الكاميرا</button></div>
+<output id="camMsg"></output><div id="media"></div></fieldset>
 <button class="main" id="save">إرسال الكشف</button><output id="msg"></output>
-</form><button type="button" id="retry">إرسال الكشوفات المعلقة</button></main><script src="config.js"></script><script src="app.js"></script></body></html>
+</form><button type="button" id="retry">إرسال الكشوفات المعلقة</button></main><script src="config.js"></script><script src="camera.js"></script><script src="app.js"></script></body></html>
